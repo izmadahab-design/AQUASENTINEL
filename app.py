@@ -24,11 +24,11 @@ def status(row):
 with st.sidebar:
     st.header("Controls")
     source = st.selectbox("Select water source", ["All sources"] + list(SOURCES))
-    if st.button("Generate new simulated readings", use_container_width=True):
+   if st.button("Generate new simulated readings", width="stretch"):
         for sid in SOURCES:
             st.session_state.readings.append(generate_reading(sid))
         st.success("New readings generated.")
-    if st.button("Reset demonstration data", use_container_width=True):
+    if st.button("Reset demonstration data", width="stretch"):
         st.session_state.readings = generate_dataset(10)
         st.success("Data reset.")
 
@@ -46,17 +46,17 @@ d.metric("Average turbidity", f'{latest["turbidity"].mean():.2f} NTU' if not lat
 
 st.subheader("Latest reading by source")
 st.dataframe(latest[["source_id", "date", "ph", "tds", "turbidity", "temperature", "status"]],
-             use_container_width=True, hide_index=True)
+             width="stretch", hide_index=True)
 
 st.subheader("Water parameter trends")
 parameter = st.selectbox("Choose parameter", ["ph", "tds", "turbidity", "temperature"],
     format_func=lambda x: {"ph":"pH", "tds":"TDS (ppm)", "turbidity":"Turbidity (NTU)", "temperature":"Temperature (°C)"}[x])
 if not view.empty:
     chart = view.pivot_table(index="date", columns="source_id", values=parameter, aggfunc="mean")
-    st.line_chart(chart, use_container_width=True)
+    st.line_chart(chart, width="stretch")
 
 st.subheader("All simulated readings")
-st.dataframe(view.sort_values("date", ascending=False), use_container_width=True, hide_index=True)
+st.dataframe(view.sort_values("date", ascending=False), width="stretch", hide_index=True)
 csv_data = view.to_csv(index=False).encode("utf-8")
 st.download_button("Download readings as CSV", csv_data, "aquasentinel_readings.csv", "text/csv")
 
